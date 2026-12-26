@@ -182,6 +182,17 @@ div#heliconGalley {
     color: @body-background-color;
   }
 
+  // no extra space around the rendered markdown
+  div.description, div.story {
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
   div.description {
     width: 20%;
     max-height: 60%;

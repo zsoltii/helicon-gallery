@@ -1,4 +1,12 @@
-const INVALID_HTML_PATTERN = /<(html|body|link|script|head)[\s\/>]/i;
+// raw HTML in a markdown file is shown as text, not interpreted
+marked.use({
+    renderer: {
+        html(token) {
+            return token.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    }
+});
+
 let currentGallery = null;
 let galleryJson = null;
 let defaultLanguage = null;
@@ -281,7 +289,7 @@ function setContent(type) {
         return;
     }
 
-    const url = "gallery/" + currentGallery + "/html/" + image.contentFolder + "/" + language + "/" + type + ".html";
+    const url = "gallery/" + currentGallery + "/content/" + image.contentFolder + "/" + language + "/" + type + ".md";
     if ($element.data('content-url') === url) {
         // stays hidden while still loading
         $element.toggle($element.html() !== '');
@@ -292,16 +300,12 @@ function setContent(type) {
     // on fast paging only the latest requested content may be shown
     const isOutdated = () => $element.data('content-url') !== url;
 
-    $.ajax({url: url, dataType: 'html'})
+    $.ajax({url: url, dataType: 'text'})
         .done(function (content) {
             if (isOutdated()) {
                 return;
             }
-            if (INVALID_HTML_PATTERN.test(content)) {
-                console.warn("Invalid html content in " + url);
-                return;
-            }
-            $element.html(content);
+            $element.html(marked.parse(content));
             // the user may have hidden the information meanwhile
             if (!infoHidden) {
                 $element.show();
