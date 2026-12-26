@@ -1,4 +1,4 @@
-const INVALID_HTML_ELEMENTS = ["html", "body", "link", "script", "head"];
+const INVALID_HTML_PATTERN = /<(html|body|link|script|head)[\s\/>]/i;
 let currentGallery = null;
 let galleryJson = null;
 let defaultLanguage = null;
@@ -18,6 +18,7 @@ const queryString = (function (a) { //IE compatible
     return b;
 })(window.location.search.substr(1).split('&'));
 let castEnabled = false;
+let infoHidden = false;
 const cjs = new Castjs();
 
 function castAvailable(logMessage) {
@@ -117,6 +118,18 @@ $(document).ready(function () {
         console.log(e);
     });
 
+    $(window).on('hashchange', function () {
+        if (galleryJson === null) {
+            return;
+        }
+        const position = getPositionFromHash();
+        if (position !== currentPosition) {
+            currentPosition = position;
+            loadImage();
+        }
+        replaceHash();
+    });
+
     $(document).keydown(function (e) {
         if (e.which == 39 && currentPosition < (imagesLength - 1)) {
             $('.goRight a').click();
@@ -165,20 +178,22 @@ function initGallery(data) {
     }
 
     imagesLength = galleryJson.images.length;
-    initCurrentPosition();
+    currentPosition = getPositionFromHash();
+    replaceHash();
     changeLanguage(defaultLanguage);
 }
 
-function initCurrentPosition() {
-    currentPosition = 0;
+function getPositionFromHash() {
     const urlPosition = getGalleryPosition();
-    if (!isNaN(urlPosition) && urlPosition > 1) {
-        if (urlPosition > imagesLength) {
-            currentPosition = imagesLength - 1;
-        } else {
-            currentPosition = urlPosition - 1;
-        }
+    if (isNaN(urlPosition)) {
+        return 0;
     }
+    return Math.min(Math.max(urlPosition, 1), imagesLength) - 1;
+}
+
+// normalizes the hash without adding a history entry
+function replaceHash() {
+    history.replaceState(null, '', '#' + (currentPosition + 1));
 }
 
 function changeLanguage(language) {
@@ -201,21 +216,18 @@ function changeLanguage(language) {
     $('.language div.languageDropDown').addClass('hidden');
     $('.language button').html($(".language a[data-language='" + currentLanguage + "']").html());
     $('.language a').hide();
-    $.each(galleryJson.title, function (index, value) {
-        $(".language a[data-language='" + index + "']").show();
-    })
+    galleryJson.languages.forEach(function (code) {
+        $(".language a[data-language='" + code + "']").show();
+    });
 }
 
 function loadImage() {
-    location.href = '#' + (currentPosition + 1);
+    location.hash = currentPosition + 1;
 
     showInfo();
     setTitle();
     setImageTitle();
-    setDescription();
-    setStory();
     setImage();
-    processNavigationVisibility();
 }
 
 function setTitle() {
@@ -261,53 +273,56 @@ function setImageTitle() {
 }
 
 function setDescription() {
-    const hasDescription = !(galleryJson.images[currentPosition].description == undefined);
-    let newDescription = null;
-
-    if (hasDescription) {
-        if (arrayContains(galleryJson.images[currentPosition].description), currentLanguage) {
-            newDescription = getContent(currentLanguage, "description");
-        }
-        if (((newDescription == undefined) || newDescription == null) && arrayContains(galleryJson.images[currentPosition].description, defaultLanguage)) {
-            newDescription = getContent(defaultLanguage, "description");
-        }
-        if ((newDescription == undefined) || newDescription == null) {
-            newDescription = getContent(getFirstValue(galleryJson.images[currentPosition].description), "description");
-        }
-    }
-
-    if ((newDescription == undefined) || newDescription == null) {
-        $(".description").text('');
-        $(".description").hide();
-    } else {
-        $(".description").html(newDescription);
-        $(".description").show();
-    }
+    setContent("description");
 }
 
 function setStory() {
-    const hasStory = !(galleryJson.images[currentPosition].story == undefined);
-    let newStory = null;
+    setContent("story");
+}
 
-    if (hasStory) {
-        if (arrayContains(galleryJson.images[currentPosition].story), currentLanguage) {
-            newStory = getContent(currentLanguage, "story");
-        }
-        if (((newStory == undefined) || newStory == null) && arrayContains(galleryJson.images[currentPosition].story, defaultLanguage)) {
-            newStory = getContent(defaultLanguage, "story");
-        }
-        if ((newStory == undefined) || newStory == null) {
-            newStory = getContent(getFirstValue(galleryJson.images[currentPosition].story), "story");
-        }
+function setContent(type) {
+    const $element = $("." + type);
+    const image = galleryJson.images[currentPosition];
+    const available = image[type] || [];
+    const language = [currentLanguage, defaultLanguage].find((code) => available.includes(code)) || available[0];
+
+    if (language === undefined) {
+        $element.removeData('content-url').text('').hide();
+        return;
     }
 
-    if ((newStory == undefined) || newStory == null) {
-        $(".story").text('');
-        $(".story").hide();
-    } else {
-        $(".story").html(newStory);
-        $(".story").show();
+    const url = "gallery/" + currentGallery + "/html/" + image.contentFolder + "/" + language + "/" + type + ".html";
+    if ($element.data('content-url') === url) {
+        // stays hidden while still loading
+        $element.toggle($element.html() !== '');
+        return;
     }
+    $element.data('content-url', url).text('').hide();
+
+    // on fast paging only the latest requested content may be shown
+    const isOutdated = () => $element.data('content-url') !== url;
+
+    $.ajax({url: url, dataType: 'html'})
+        .done(function (content) {
+            if (isOutdated()) {
+                return;
+            }
+            if (INVALID_HTML_PATTERN.test(content)) {
+                console.warn("Invalid html content in " + url);
+                return;
+            }
+            $element.html(content);
+            // the user may have hidden the information meanwhile
+            if (!infoHidden) {
+                $element.show();
+            }
+        })
+        .fail(function (xhr, textStatus, error) {
+            console.warn("Content load error. [status: " + xhr.status + "][error: " + error + "][url: " + url + "]");
+            if (!isOutdated()) {
+                $element.removeData('content-url');
+            }
+        });
 }
 
 function getImagePath() {
@@ -319,13 +334,7 @@ function getImageUrl(imagePath) {
 }
 
 function getCastImageUrl() {
-    const imagePath = getImagePath();
-    const imageUrl = getImageUrl(imagePath);
-    const protocol = location.protocol;
-    const hostname = location.hostname;
-    const port = location.port;
-    const path = location.pathname.substring(0, location.pathname.lastIndexOf("/"));
-    return protocol + "//" + hostname + ":" + port + path + "/" + imageUrl;
+    return new URL(getImageUrl(getImagePath()), location.href).href;
 }
 
 function setImage() {
@@ -357,12 +366,14 @@ function processNavigationVisibility() {
 }
 
 function hideInfo() {
+    infoHidden = true;
     $("#heliconGalley div").not('.function').not('.backstretch').not('.backstretch-item').hide();
     $('.function i.fa-eye').show();
     $('.function i.fa-eye-slash').hide();
 }
 
 function showInfo() {
+    infoHidden = false;
     $('.logo, .logo div, .language, .title, .imageTitle').show();
     $('.languageDropDown').removeAttr('style');
     processNavigationVisibility();
@@ -407,38 +418,4 @@ function changeFullScreenIcon(event) {
 
 function getFirstValue(obj) {
     return obj[Object.keys(obj)[0]];
-}
-
-function arrayContains(searchableArray, search) {
-    return (searchableArray.indexOf(search) > -1);
-}
-
-function getContent(language, type) {
-    var result = null;
-    var url = "gallery/" + currentGallery + "/html/" + galleryJson.images[currentPosition].contentFolder + "/" + language + "/" + type + ".html";
-    jQuery.ajax({
-        url: url,
-        async: false,
-        success: function (data) {
-            result = data;
-        },
-        error: function (xhr, ajaxOptions, thrownError) {
-            console.log("Server error. [status: " + xhr.status + "][throw: " + thrownError + "][url: " + url + "]");
-        }
-    });
-    var invalid = false;
-    if (result != null) {
-        INVALID_HTML_ELEMENTS.forEach(function (element) {
-            if (!invalid && result.toLowerCase().indexOf("<" + element) > -1) {
-                invalid = true;
-            }
-        });
-    }
-
-    if (invalid) {
-        result = true;
-        console.log("Invalid html content. It contains an element: " + INVALID_HTML_ELEMENTS.join(", "));
-    }
-
-    return result;
 }

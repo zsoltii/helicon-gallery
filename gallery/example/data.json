@@ -6,12 +6,12 @@
     "en": "example gallery"
   },
   "logo": {
-    "hu": "http://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projekt_nevvel_hu.png",
-    "en": "http://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_eng.png",
-    "cs": "http://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_cseh.png",
-    "de": "http://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_nemet.png",
-    "sr": "http://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_sr.png",
-    "sk": "http://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_sk.png"
+    "hu": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projekt_nevvel_hu.png",
+    "en": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_eng.png",
+    "cs": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_cseh.png",
+    "de": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_nemet.png",
+    "sr": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_sr.png",
+    "sk": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_sk.png"
   },
   "images": [
     {
@@ -39,7 +39,7 @@
       "contentFolder": "nyuszi",
       "title": {
         "hu": "Mezei nyúl",
-        "en": "Pier"
+        "en": "European hare"
       },
       "description": ["hu"],
       "story": ["en"]

@@ -54,7 +54,7 @@ div#heliconGalley {
   div.goLeft, div.goRight {
     position: fixed;
     top: 50%;
-    margin-top: @navigation-size / 2 * -1;
+    transform: translateY(-50%);
 
     a {
       display: block;
@@ -63,8 +63,6 @@ div#heliconGalley {
       line-height: @default-font-size;
       border: none;
       position: relative;
-
-      top: -50%;
 
       text-decoration: none;
       color: @default-font-color;
@@ -136,7 +134,7 @@ div#heliconGalley {
       background-color: @language-background-color;
       margin: 0px;
       text-align: right;
-      border-radius: @default-font-size / 3;
+      border-radius: (@default-font-size / 3);
     }
 
     button {
@@ -186,8 +184,9 @@ div#heliconGalley {
 
   div.description {
     width: 20%;
+    max-height: 60%;
     top: @default-font-size * 2;
-    right: @navigation-size + @default-font-size;
+    right: @navigation-size + (@default-font-size * 3);
 
   }
 
@@ -206,10 +205,10 @@ div#heliconGalley {
     overflow: hidden;
     top: @default-font-size;
     right: @default-font-size;
-    padding: @default-font-size / 2;
+    padding: (@default-font-size / 2);
 
     i {
-      padding: @default-font-size / 2;
+      padding: (@default-font-size / 2);
 
       .hidden {
         display: none;
@@ -235,6 +234,65 @@ div#heliconGalley {
         -webkit-transform: rotateZ(-135deg);
         transform: rotateZ(-135deg);
       }
+    }
+  }
+}
+// small screens: smaller logo, texts next to it
+@media (max-width: 1000px), (max-height: 500px) {
+  div#heliconGalley {
+    div.logo {
+      left: @default-font-size;
+      width: (@logo-width / 2);
+      height: (@logo-height / 2);
+    }
+
+    div.title, div.language, div.imageTitle {
+      left: (@logo-width / 2) + (@default-font-size * 1.5);
+    }
+
+    div.description {
+      width: 30%;
+      top: (@default-font-size * 4);
+      right: (@default-font-size * 5);
+      max-height: 45%;
+    }
+
+    div.story {
+      max-height: 25%;
+    }
+  }
+}
+
+// narrow (portrait) screens: everything stacked
+@media (max-width: 700px) {
+  div#heliconGalley {
+    // between the description and the story
+    div.goLeft, div.goRight {
+      top: 64%;
+    }
+
+    div.title, div.imageTitle, div.language {
+      left: 0;
+    }
+
+    div.title {
+      top: (@default-font-size * 8);
+    }
+
+    div.imageTitle {
+      top: (@default-font-size * 10.5);
+    }
+
+    div.language {
+      top: (@default-font-size * 12.5);
+    }
+
+    div.description {
+      top: (@default-font-size * 17);
+      left: @default-font-size;
+      right: @default-font-size;
+      width: auto;
+      max-height: 20%;
     }
   }
 }
