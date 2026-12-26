@@ -199,18 +199,8 @@ function replaceHash() {
 function changeLanguage(language) {
     currentLanguage = language;
 
-    const logoUrl = null;
-
-    if (galleryJson.logo.hasOwnProperty(language)) {
-        $('.logo div').css("background-image", "url('" + galleryJson.logo[language] + "')");
-    } else if (galleryJson.logo.hasOwnProperty(defaultLanguage)) {
-        $('.logo div').css("background-image", "url('" + galleryJson.logo[defaultLanguage] + "')");
-    } else {
-        $('.logo div').css("background-image", "url('" + getFirstValue(galleryJson.logo) + "')");
-    }
-
-    // $('.logo div').removeClass();
-    // $('.logo div').addClass(currentLanguage);
+    const logo = galleryJson.logo[language] || galleryJson.logo[defaultLanguage] || getFirstValue(galleryJson.logo);
+    $('.logo div').css("background-image", "url('" + getLogoUrl(logo) + "')");
 
     loadImage();
     $('.language div.languageDropDown').addClass('hidden');
@@ -331,6 +321,11 @@ function getImagePath() {
 
 function getImageUrl(imagePath) {
     return 'gallery/' + currentGallery + '/image/' + imagePath;
+}
+
+// file name in the gallery's logo folder, or an absolute URL
+function getLogoUrl(logo) {
+    return /^(https?:)?\/\//.test(logo) ? logo : 'gallery/' + currentGallery + '/logo/' + logo;
 }
 
 function getCastImageUrl() {

@@ -6,12 +6,12 @@
     "en": "example gallery"
   },
   "logo": {
-    "hu": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projekt_nevvel_hu.png",
-    "en": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_eng.png",
-    "cs": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_cseh.png",
-    "de": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_nemet.png",
-    "sr": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_sr.png",
-    "sk": "https://imperialeagle.eu/sites/default/files/pannoneagle_logo_hatter_nelkul_projektnev_sk.png"
+    "hu": "pannoneagle_hu.png",
+    "en": "pannoneagle_en.png",
+    "cs": "pannoneagle_cs.png",
+    "de": "pannoneagle_de.png",
+    "sr": "pannoneagle_sr.png",
+    "sk": "pannoneagle_sk.png"
   },
   "images": [
     {
